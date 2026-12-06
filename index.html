@@ -706,7 +706,6 @@ input[type=text],input[type=date],input[type=time]{
     sp.addEventListener('click',close);
     sp.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();close()}});
     sp.focus();
-    setTimeout(close,5600);
   })();
 
   if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}

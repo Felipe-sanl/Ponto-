@@ -148,6 +148,14 @@ input[type=text],input[type=date],input[type=time]{
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.5)}}
 @media (max-height:640px){.sp-clock{width:130px}.splash-q{font-size:24px}}
 @media (prefers-reduced-motion:reduce){.splash,.splash *{animation:none!important;transition:none!important}}
+input[type=email],input[type=password]{width:100%;min-height:46px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font-size:16px}
+.err{margin:0;color:var(--danger);font-size:14px}
+.ok{margin:0;color:var(--accent);font-size:14px}
+.linkbtn{background:none;border:0;padding:6px 0;min-height:44px;color:var(--accent);font-weight:600;text-decoration:underline;text-align:left}
+.linkrow{display:flex;gap:6px 20px;flex-wrap:wrap}
+.boot{color:var(--muted);text-align:center;padding:48px 0}
+.note-col{display:flex;flex-direction:column;gap:8px;width:100%}
+.note .btn.ghost{background:transparent}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 
@@ -175,20 +183,64 @@ input[type=text],input[type=date],input[type=time]{
 
 <div class="wrap">
 
-  <!-- entrada rápida -->
-  <section id="loginView" class="card login" hidden>
+  <div id="boot" class="boot">Conectando…</div>
+
+  <!-- entrada -->
+  <section id="authView" class="card login" hidden>
     <h1>Registro de Ponto</h1>
-    <p class="muted" style="margin:6px 0 0">Digite seu nome para entrar. Cada nome tem os próprios registros neste aparelho.</p>
-    <form id="loginForm" class="form" autocomplete="off">
-      <label for="nameInput">Seu nome
-        <input id="nameInput" type="text" maxlength="30" placeholder="Ex.: Felipe" autocapitalize="words" required>
+
+    <form id="fLogin" class="form" novalidate>
+      <p class="muted" style="margin:0">Entre com seu e-mail e seu PIN.</p>
+      <label for="lEmail">E-mail
+        <input id="lEmail" type="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false">
       </label>
-      <button class="btn" type="submit" style="min-height:52px;font-size:17px">Entrar</button>
+      <label for="lPin">PIN
+        <input id="lPin" type="password" autocomplete="current-password" inputmode="numeric">
+      </label>
+      <p id="eLogin" class="err" role="alert" hidden></p>
+      <button id="bLogin" class="btn" type="submit" style="min-height:52px;font-size:17px">Entrar</button>
+      <div class="linkrow">
+        <button type="button" class="linkbtn" data-go="signup">Criar meu acesso</button>
+        <button type="button" class="linkbtn" data-go="forgot">Esqueci meu PIN</button>
+      </div>
     </form>
-    <div id="recentBox" hidden style="margin-top:16px">
-      <h2 style="margin-bottom:8px">Nomes neste aparelho</h2>
-      <div id="recent" class="chips"></div>
-    </div>
+
+    <form id="fSignup" class="form" novalidate hidden>
+      <p class="muted" style="margin:0">Crie seu acesso. Você faz isso só uma vez.</p>
+      <label for="sName">Seu nome
+        <input id="sName" type="text" maxlength="40" autocomplete="name" autocapitalize="words" placeholder="Ex.: Felipe">
+      </label>
+      <label for="sEmail">E-mail
+        <input id="sEmail" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false">
+      </label>
+      <label for="sPin">PIN de 6 números
+        <input id="sPin" type="password" autocomplete="new-password" inputmode="numeric" maxlength="6">
+      </label>
+      <label for="sPin2">Repita o PIN
+        <input id="sPin2" type="password" autocomplete="new-password" inputmode="numeric" maxlength="6">
+      </label>
+      <label for="sCode">Código da empresa
+        <input id="sCode" type="text" autocomplete="off" autocapitalize="none" spellcheck="false">
+      </label>
+      <p id="eSignup" class="err" role="alert" hidden></p>
+      <button id="bSignup" class="btn" type="submit" style="min-height:52px;font-size:17px">Criar meu acesso</button>
+      <div class="linkrow">
+        <button type="button" class="linkbtn" data-go="login">Já tenho acesso</button>
+      </div>
+    </form>
+
+    <form id="fForgot" class="form" novalidate hidden>
+      <p class="muted" style="margin:0">Digite seu e-mail. Enviaremos um link para você criar um novo PIN.</p>
+      <label for="fEmail">E-mail
+        <input id="fEmail" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false">
+      </label>
+      <p id="eForgot" class="err" role="alert" hidden></p>
+      <p id="oForgot" class="ok" role="status" hidden></p>
+      <button id="bForgot" class="btn" type="submit" style="min-height:52px;font-size:17px">Enviar link</button>
+      <div class="linkrow">
+        <button type="button" class="linkbtn" data-go="login">Voltar</button>
+      </div>
+    </form>
   </section>
 
   <!-- app -->
@@ -200,16 +252,22 @@ input[type=text],input[type=date],input[type=time]{
       </button>
       <div id="menu" class="menu" hidden role="menu">
         <button id="miExport" role="menuitem">Exportar para Excel</button>
-        <button id="miBackup" role="menuitem">Salvar cópia de segurança</button>
-        <button id="miRestore" role="menuitem">Restaurar cópia de segurança</button>
-        <button id="miSwitch" role="menuitem">Trocar de nome</button>
+        <button id="miImport" role="menuitem" hidden>Enviar registros antigos do celular</button>
+        <button id="miPin" role="menuitem">Alterar meu PIN</button>
+        <button id="miOut" role="menuitem">Sair</button>
         <button id="miWipe" class="danger" role="menuitem">Apagar todos os meus registros</button>
       </div>
     </header>
 
-    <section id="backupNote" class="note" hidden>
-      <span id="backupText"></span>
-      <button id="backupNow" class="btn">Salvar cópia agora</button>
+    <section id="netNote" class="note" hidden>
+      <span id="netText"></span>
+      <button id="netRetry" class="btn">Tentar de novo</button>
+    </section>
+
+    <section id="importNote" class="note" hidden>
+      <span>Encontrei registros salvos neste celular, de antes do login. Quer enviar para a sua conta?</span>
+      <div id="importBtns" class="note-col"></div>
+      <button id="importLater" class="btn ghost">Agora não</button>
     </section>
 
     <section class="card">
@@ -262,24 +320,23 @@ input[type=text],input[type=date],input[type=time]{
   </div>
 </div>
 
-<input id="restoreFile" type="file" accept=".json,application/json" hidden>
-<div id="restoreModal" class="overlay" hidden>
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rsTitle">
-    <h1 id="rsTitle" style="font-size:20px">Restaurar cópia de segurança</h1>
-    <div id="rsInfo" class="muted"></div>
-    <div class="row">
-      <button id="rsGo" class="btn grow">Restaurar</button>
-      <button id="rsCancel" class="btn ghost">Cancelar</button>
-    </div>
-  </div>
-</div>
-
 <div id="toast" class="toast" hidden role="status"></div>
 
 <script src="xlsx.full.min.js"></script>
+<script src="firebase-app-compat.js"></script>
+<script src="firebase-auth-compat.js"></script>
+<script src="firebase-firestore-compat.js"></script>
 <script>
 (function(){
-  var KEY='registro-ponto-v1';
+  var FB_CONFIG={
+    apiKey:"AIzaSyC4xQNBtTYJHGx5oWJ61798RxEsdbzzuEg",
+    authDomain:"ponto-c687a.firebaseapp.com",
+    projectId:"ponto-c687a",
+    storageBucket:"ponto-c687a.firebasestorage.app",
+    messagingSenderId:"481617250807",
+    appId:"1:481617250807:web:23e56ed10eb8631c4886f2"
+  };
+  var LEGACY_KEY='registro-ponto-v1',NAME_KEY='ponto-nome',DISMISS_KEY='ponto-import-dispensado';
   var STEPS=[
     {k:'in',   label:'Chegada',  short:'Chegada', btn:'Registrar chegada'},
     {k:'lunch',label:'Almoço',   short:'Almoço',  btn:'Registrar saída para o almoço'},
@@ -295,18 +352,16 @@ input[type=text],input[type=date],input[type=time]{
   var brDate=function(k){var p=k.split('-');return p[2]+'/'+p[1]+'/'+p[0]};
   var toMin=function(t){var p=t.split(':').map(Number);return p[0]*60+p[1]};
   var fmtMin=function(m){return Math.floor(m/60)+'h'+pad(m%60)};
+  function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function chunk(a,n){var o=[];for(var i=0;i<a.length;i+=n)o.push(a.slice(i,i+n));return o}
 
-  /* armazenamento no próprio aparelho */
-  var store=load();
-  function load(){
-    try{
-      var s=localStorage.getItem(KEY);
-      if(s){var o=JSON.parse(s);if(o&&typeof o==='object'&&o.users)return o}
-    }catch(e){}
-    return {last:null,users:{}};
-  }
-  function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
-  function cur(){return store.users[store.last]}
+  /* registros antigos guardados só neste celular (versão sem login) */
+  var legacy=(function(){
+    try{var o=JSON.parse(lsGet(LEGACY_KEY));if(o&&typeof o==='object'&&o.users)return o}catch(e){}
+    return {users:{}};
+  })();
+  function saveLegacy(){lsSet(LEGACY_KEY,JSON.stringify(legacy))}
 
   /* total trabalhado: null = incompleto, -1 = horários fora de ordem */
   function total(r){
@@ -328,326 +383,11 @@ input[type=text],input[type=date],input[type=time]{
     return fmtMin(t);
   }
 
-  /* aviso */
   var toastTimer=null;
   function toast(msg){
     var el=$('toast');el.textContent=msg;el.hidden=false;
-    clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.hidden=true},2600);
+    clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.hidden=true},2800);
   }
-
-  /* entrada por nome */
-  function showLogin(){
-    $('appView').hidden=true;$('loginView').hidden=false;
-    var keys=Object.keys(store.users);
-    var box=$('recent');box.replaceChildren();
-    keys.forEach(function(k){
-      var b=document.createElement('button');b.type='button';b.className='chip';
-      b.textContent=store.users[k].name;
-      b.addEventListener('click',function(){enter(store.users[k].name)});
-      box.appendChild(b);
-    });
-    $('recentBox').hidden=!keys.length;
-    $('nameInput').value='';
-  }
-  function enter(name){
-    name=name.trim().replace(/\s+/g,' ').slice(0,30);
-    if(!name)return;
-    var key=name.toLowerCase();
-    if(!store.users[key])store.users[key]={name:name,records:{}};
-    store.last=key;save();
-    showApp();
-  }
-  $('loginForm').addEventListener('submit',function(e){e.preventDefault();enter($('nameInput').value)});
-
-  function showApp(){
-    $('loginView').hidden=true;$('appView').hidden=false;
-    $('userName').textContent=cur().name;
-    if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(function(){})}
-    $('mDate').value=keyOf(new Date());
-    loadForm($('mDate').value);
-    renderAll();
-    tick();
-  }
-
-  /* relógio */
-  var shownDay=keyOf(new Date());
-  function tick(){
-    if(!store.last||!cur())return;
-    var now=new Date();
-    $('clock').textContent=pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds());
-    $('dateLine').textContent=WD[now.getDay()]+', '+brDate(keyOf(now));
-    var k=keyOf(now);
-    if(k!==shownDay){shownDay=k;renderToday()}
-  }
-  setInterval(tick,1000);
-
-  /* hoje */
-  function renderToday(){
-    var rec=cur().records[keyOf(new Date())]||{};
-    var next=STEPS.find(function(s){return !rec[s.k]});
-    var btn=$('nowBtn');
-    if(next){btn.disabled=false;btn.textContent=next.btn}
-    else{btn.disabled=true;btn.textContent='Dia finalizado'}
-    var box=$('slots');box.replaceChildren();
-    STEPS.forEach(function(s){
-      var b=document.createElement('button');
-      b.type='button';
-      b.className='slot'+(rec[s.k]?'':' empty')+(next&&next.k===s.k?' next':'');
-      var l=document.createElement('span');l.textContent=s.short;
-      var v=document.createElement('b');v.textContent=rec[s.k]||'--:--';
-      b.append(l,v);
-      b.setAttribute('aria-label','Editar '+s.label);
-      b.addEventListener('click',function(){
-        $('mDate').value=keyOf(new Date());loadForm($('mDate').value);
-        goForm('m_'+s.k);
-      });
-      box.appendChild(b);
-    });
-    $('todayTotal').textContent=totalText(rec);
-  }
-  function goForm(focusId){
-    $('manualCard').scrollIntoView({behavior:'smooth',block:'start'});
-    setTimeout(function(){var el=$(focusId);if(el)el.focus({preventScroll:true})},350);
-  }
-
-  /* botão automático */
-  $('nowBtn').addEventListener('click',function(){
-    var now=new Date();
-    var k=keyOf(now);
-    var recs=cur().records;
-    var r=recs[k]||{};
-    var step=STEPS.find(function(s){return !r[s.k]});
-    if(!step)return;
-    r[step.k]=hm(now);
-    recs[k]=r;
-    save();
-    toast(step.label+' registrada às '+r[step.k]);
-    if($('mDate').value===k)loadForm(k);
-    renderAll();
-  });
-
-  /* registro manual */
-  function loadForm(k){
-    var r=cur().records[k]||{};
-    STEPS.forEach(function(s){$('m_'+s.k).value=r[s.k]||''});
-    $('mDelete').hidden=!cur().records[k];
-    resetDeleteBtn();
-  }
-  $('mDate').addEventListener('change',function(){if($('mDate').value)loadForm($('mDate').value)});
-  $('mSave').addEventListener('click',function(){
-    var k=$('mDate').value;
-    if(!k){toast('Escolha a data');return}
-    var r={};
-    STEPS.forEach(function(s){var v=$('m_'+s.k).value;if(v)r[s.k]=v});
-    if(!Object.keys(r).length){
-      delete cur().records[k];toast('Nada preenchido, registro do dia removido');
-    }else{
-      cur().records[k]=r;toast('Registro de '+brDate(k)+' salvo');
-    }
-    save();loadForm(k);renderAll();
-  });
-  var delTimer=null,delArmed=false;
-  function resetDeleteBtn(){delArmed=false;clearTimeout(delTimer);$('mDelete').textContent='Apagar dia'}
-  $('mDelete').addEventListener('click',function(){
-    var k=$('mDate').value;
-    if(!delArmed){
-      delArmed=true;$('mDelete').textContent='Toque de novo para apagar';
-      delTimer=setTimeout(resetDeleteBtn,4000);return;
-    }
-    delete cur().records[k];save();
-    toast('Registro de '+brDate(k)+' apagado');
-    loadForm(k);renderAll();
-  });
-
-  /* histórico */
-  function renderHistory(){
-    var recs=cur().records;
-    var keys=Object.keys(recs).sort().reverse();
-    var box=$('history');box.replaceChildren();
-    if(!keys.length){
-      var p=document.createElement('div');p.className='empty-note';
-      p.textContent='Nenhum registro ainda. Toque em Registrar agora ou use o registro manual.';
-      box.appendChild(p);return;
-    }
-    keys.forEach(function(k){
-      var r=recs[k];
-      var b=document.createElement('button');b.type='button';b.className='item';
-      var d=document.createElement('span');d.className='d';
-      d.textContent=WD[parseKey(k).getDay()].slice(0,3)+', '+brDate(k);
-      var t=document.createElement('span');t.className='t';t.textContent=totalText(r);
-      var times=document.createElement('span');times.className='times';
-      times.textContent=STEPS.map(function(s){return r[s.k]||'--:--'}).join('  ');
-      b.append(d,t,times);
-      b.addEventListener('click',function(){
-        $('mDate').value=k;loadForm(k);goForm('m_in');
-      });
-      box.appendChild(b);
-    });
-  }
-  function renderAll(){renderToday();renderHistory();renderBackupNote()}
-
-  /* menu dos três pontinhos */
-  function closeMenu(){$('menu').hidden=true;$('menuBtn').setAttribute('aria-expanded','false');resetWipe()}
-  $('menuBtn').addEventListener('click',function(e){
-    e.stopPropagation();
-    var open=$('menu').hidden;
-    $('menu').hidden=!open;
-    $('menuBtn').setAttribute('aria-expanded',String(open));
-    if(!open)resetWipe();
-  });
-  document.addEventListener('click',function(e){
-    if(!$('menu').hidden&&!$('menu').contains(e.target))closeMenu();
-  });
-  document.addEventListener('keydown',function(e){
-    if(e.key==='Escape'){closeMenu();$('exportModal').hidden=true;$('restoreModal').hidden=true}
-  });
-  $('miSwitch').addEventListener('click',function(){closeMenu();showLogin()});
-  var wipeArmed=false,wipeTimer=null;
-  function resetWipe(){wipeArmed=false;clearTimeout(wipeTimer);$('miWipe').textContent='Apagar todos os meus registros'}
-  $('miWipe').addEventListener('click',function(e){
-    e.stopPropagation();
-    if(!wipeArmed){
-      wipeArmed=true;$('miWipe').textContent='Toque de novo para confirmar';
-      wipeTimer=setTimeout(resetWipe,4000);return;
-    }
-    cur().records={};save();closeMenu();
-    loadForm($('mDate').value||keyOf(new Date()));renderAll();
-    toast('Registros apagados');
-  });
-
-  /* exportar para Excel */
-  function exportKeys(){
-    var from=$('exFrom').value,to=$('exTo').value;
-    return Object.keys(cur().records).filter(function(k){
-      return (!from||k>=from)&&(!to||k<=to);
-    }).sort();
-  }
-  function updateExInfo(){
-    var n=exportKeys().length;
-    $('exInfo').textContent=n?(n+(n===1?' dia com registro no período.':' dias com registro no período.')):'Nenhum dia com registro nesse período.';
-  }
-  $('miExport').addEventListener('click',function(){
-    closeMenu();
-    var now=new Date();
-    $('exFrom').value=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-01';
-    $('exTo').value=keyOf(now);
-    updateExInfo();
-    $('exportModal').hidden=false;
-  });
-  $('exFrom').addEventListener('change',updateExInfo);
-  $('exTo').addEventListener('change',updateExInfo);
-  $('exCancel').addEventListener('click',function(){$('exportModal').hidden=true});
-  $('exportModal').addEventListener('click',function(e){if(e.target===$('exportModal'))$('exportModal').hidden=true});
-
-  $('exGo').addEventListener('click',function(){
-    var keys=exportKeys();
-    if(!keys.length){toast('Nenhum registro nesse período');return}
-    if(!window.XLSX){toast('Não foi possível carregar o gerador de Excel');return}
-    var recs=cur().records;
-    var aoa=[['Data','Dia da semana','Chegada','Saída almoço','Retorno','Fim do dia','Total trabalhado']];
-    var sum=0;
-    keys.forEach(function(k){
-      var r=recs[k],t=total(r);
-      var cell=(t!==null&&t>=0)?{t:'n',v:t/1440,z:'[h]:mm'}:'';
-      if(t!==null&&t>=0)sum+=t;
-      aoa.push([brDate(k),WD[parseKey(k).getDay()],r.in||'',r.lunch||'',r.back||'',r.out||'',cell]);
-    });
-    aoa.push([]);
-    aoa.push(['Total do período','','','','','',{t:'n',v:sum/1440,z:'[h]:mm'}]);
-    var ws=XLSX.utils.aoa_to_sheet(aoa);
-    ws['!cols']=[{wch:12},{wch:14},{wch:10},{wch:13},{wch:10},{wch:11},{wch:16}];
-    var wb=XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb,ws,'Ponto');
-    var out=XLSX.write(wb,{bookType:'xlsx',type:'array'});
-    var safe=cur().name.replace(/[^\p{L}\p{N} _.-]/gu,'').trim().replace(/\s+/g,'-')||'ponto';
-    var name='ponto-'+safe+'-'+keys[0]+'_a_'+keys[keys.length-1]+'.xlsx';
-    try{
-      var blob=new Blob([new Uint8Array(out)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
-      var url=URL.createObjectURL(blob);
-      var a=document.createElement('a');a.href=url;a.download=name;
-      document.body.appendChild(a);a.click();
-      setTimeout(function(){URL.revokeObjectURL(url);a.remove()},1500);
-      $('exportModal').hidden=true;toast('Arquivo gerado');
-    }catch(err){toast('Não foi possível salvar o arquivo')}
-  });
-
-
-  /* cópia de segurança */
-  function daysSince(iso){return Math.floor((Date.now()-new Date(iso).getTime())/86400000)}
-  function renderBackupNote(){
-    var u=cur(),note=$('backupNote');
-    if(!u||!Object.keys(u.records).length){note.hidden=true;return}
-    var d=u.lastBackup?daysSince(u.lastBackup):null;
-    if(d!==null&&d<7){note.hidden=true;return}
-    $('backupText').textContent=d===null
-      ?'Você ainda não fez cópia de segurança dos seus registros.'
-      :'Sua última cópia de segurança foi há '+d+(d===1?' dia.':' dias.');
-    note.hidden=false;
-  }
-  function backup(){
-    var u=cur();
-    var data={app:'registro-ponto',version:1,name:u.name,exportedAt:new Date().toISOString(),records:u.records};
-    var safe=u.name.replace(/[^\p{L}\p{N} _.-]/gu,'').trim().replace(/\s+/g,'-')||'ponto';
-    var name='backup-ponto-'+safe+'-'+keyOf(new Date())+'.json';
-    try{
-      var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
-      var url=URL.createObjectURL(blob);
-      var a=document.createElement('a');a.href=url;a.download=name;
-      document.body.appendChild(a);a.click();
-      setTimeout(function(){URL.revokeObjectURL(url);a.remove()},1500);
-      u.lastBackup=new Date().toISOString();save();renderBackupNote();
-      toast('Cópia gerada. Guarde o arquivo em local seguro.');
-    }catch(err){toast('Não foi possível gerar a cópia')}
-  }
-  $('miBackup').addEventListener('click',function(){closeMenu();backup()});
-  $('backupNow').addEventListener('click',backup);
-
-  var pendingRestore=null;
-  function parseBackup(text){
-    var o;try{o=JSON.parse(text)}catch(e){return null}
-    if(!o||o.app!=='registro-ponto'||!o.records||typeof o.records!=='object')return null;
-    var name=String(o.name||'').trim().replace(/\s+/g,' ').slice(0,30);
-    if(!name)return null;
-    var recs={},n=0;
-    Object.keys(o.records).forEach(function(k){
-      if(!/^\d{4}-\d{2}-\d{2}$/.test(k))return;
-      var r=o.records[k],c={};
-      STEPS.forEach(function(s){
-        var v=r&&r[s.k];
-        if(typeof v==='string'&&/^\d{2}:\d{2}$/.test(v))c[s.k]=v;
-      });
-      if(Object.keys(c).length){recs[k]=c;n++}
-    });
-    return {name:name,records:recs,count:n};
-  }
-  $('miRestore').addEventListener('click',function(){
-    closeMenu();$('restoreFile').value='';$('restoreFile').click();
-  });
-  $('restoreFile').addEventListener('change',function(){
-    var f=this.files&&this.files[0];
-    if(!f)return;
-    f.text().then(function(text){
-      var b=parseBackup(text);
-      if(!b){toast('Esse arquivo não é uma cópia do app de ponto');return}
-      if(!b.count){toast('A cópia não tem registros válidos');return}
-      pendingRestore=b;
-      $('rsInfo').textContent='Cópia de '+b.name+' com '+b.count+(b.count===1?' dia':' dias')+' de registro. Os dias da cópia substituem os mesmos dias neste aparelho. Os outros dias são mantidos.';
-      $('restoreModal').hidden=false;
-    }).catch(function(){toast('Não foi possível ler o arquivo')});
-  });
-  $('rsCancel').addEventListener('click',function(){pendingRestore=null;$('restoreModal').hidden=true});
-  $('restoreModal').addEventListener('click',function(e){if(e.target===$('restoreModal')){pendingRestore=null;$('restoreModal').hidden=true}});
-  $('rsGo').addEventListener('click',function(){
-    var b=pendingRestore;if(!b)return;
-    var key=b.name.toLowerCase();
-    if(!store.users[key])store.users[key]={name:b.name,records:{}};
-    Object.keys(b.records).forEach(function(k){store.users[key].records[k]=b.records[k]});
-    store.last=key;save();
-    pendingRestore=null;$('restoreModal').hidden=true;
-    showApp();
-    toast('Registros restaurados');
-  });
-
 
   /* tela de abertura com frase */
   var PHRASES=[
@@ -666,8 +406,8 @@ input[type=text],input[type=date],input[type=time]{
     var sp=$('splash'),now=new Date();
     var h=now.getHours(),m=now.getMinutes(),sec=now.getSeconds();
     var hi=h<12?'Bom dia':(h<18?'Boa tarde':'Boa noite');
-    var u=store.last&&store.users[store.last];
-    $('splashHi').textContent=u?hi+', '+u.name:hi;
+    var nm=lsGet(NAME_KEY);
+    $('splashHi').textContent=nm?hi+', '+nm:hi;
     $('spTime').textContent=pad(h)+':'+pad(m);
 
     function setHand(id,deg,spin){var el=$(id);el.style.setProperty('--a',deg+'deg');el.style.setProperty('--spin',spin+'deg')}
@@ -708,10 +448,487 @@ input[type=text],input[type=date],input[type=time]{
     sp.focus();
   })();
 
-  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
 
-  /* início */
-  if(store.last&&store.users[store.last])showApp();else showLogin();
+  /* Firebase */
+  if(!window.firebase||!firebase.initializeApp){
+    $('boot').textContent='Não foi possível carregar o app. Confira a internet e abra de novo.';
+    return;
+  }
+  firebase.initializeApp(FB_CONFIG);
+  var auth=firebase.auth();
+  auth.languageCode='pt-BR';
+  var db=firebase.firestore();
+
+  var me=null,records={},loaded=false,unsub=null,loadTimer=null,signingUp=false,saving=false,formDirty=false;
+
+  function recCol(){return db.collection('users').doc(me.uid).collection('records')}
+  function recRef(k){return recCol().doc(k)}
+  function guard(p){
+    return Promise.race([p,new Promise(function(_,rej){setTimeout(function(){rej({code:'app/timeout'})},10000)})]);
+  }
+  function needNet(){
+    if(!loaded){toast('Aguarde os registros carregarem.');return false}
+    if(!navigator.onLine){toast('Sem internet. Conecte-se para salvar.');return false}
+    return true;
+  }
+  function saveErr(err){
+    var c=err&&err.code;
+    toast(c==='app/timeout'?'Sem confirmação da internet. Confira o histórico.'
+      :c==='permission-denied'?'Sem permissão para salvar. Saia e entre de novo.'
+      :'Não foi possível salvar. Tente de novo.');
+  }
+
+  /* telas */
+  function setView(v){
+    $('boot').hidden=v!=='boot';
+    $('authView').hidden=v!=='auth';
+    $('appView').hidden=v!=='app';
+  }
+  var FORMS={login:'fLogin',signup:'fSignup',forgot:'fForgot'};
+  function showAuth(mode){
+    setView('auth');
+    Object.keys(FORMS).forEach(function(m){$(FORMS[m]).hidden=m!==mode});
+  }
+  function showMsg(id,msg){var el=$(id);el.textContent=msg||'';el.hidden=!msg}
+  function clearMsgs(){['eLogin','eSignup','eForgot','oForgot'].forEach(function(id){showMsg(id,'')})}
+  function busy(btn,on,label){
+    if(on){btn.dataset.l=btn.textContent;btn.textContent=label;btn.disabled=true}
+    else{btn.disabled=false;if(btn.dataset.l)btn.textContent=btn.dataset.l}
+  }
+  document.querySelectorAll('[data-go]').forEach(function(b){
+    b.addEventListener('click',function(){clearMsgs();showAuth(b.getAttribute('data-go'))});
+  });
+
+  function authMsg(err){
+    var m={
+      'auth/invalid-email':'E-mail inválido.',
+      'auth/invalid-credential':'E-mail ou PIN incorreto.',
+      'auth/invalid-login-credentials':'E-mail ou PIN incorreto.',
+      'auth/wrong-password':'E-mail ou PIN incorreto.',
+      'auth/user-not-found':'E-mail ou PIN incorreto.',
+      'auth/email-already-in-use':'Esse e-mail já tem acesso. Use Entrar.',
+      'auth/weak-password':'O PIN precisa ter 6 números.',
+      'auth/too-many-requests':'Muitas tentativas. Espere alguns minutos e tente de novo.',
+      'auth/network-request-failed':'Sem internet. Conecte-se e tente de novo.',
+      'auth/user-disabled':'Esse acesso foi desativado.',
+      'auth/operation-not-allowed':'O login por e-mail não está ativado no Firebase.'
+    };
+    return m[err&&err.code]||'Não foi possível concluir. Tente de novo.';
+  }
+
+  /* entrar */
+  $('fLogin').addEventListener('submit',function(e){
+    e.preventDefault();clearMsgs();
+    var em=$('lEmail').value.trim(),pin=$('lPin').value;
+    if(!em||!pin){showMsg('eLogin','Digite o e-mail e o PIN.');return}
+    var btn=$('bLogin');busy(btn,true,'Entrando…');
+    auth.signInWithEmailAndPassword(em,pin).then(function(){
+      $('lPin').value='';
+    }).catch(function(err){showMsg('eLogin',authMsg(err))}).then(function(){busy(btn,false)});
+  });
+
+  /* criar acesso */
+  function createOrSignIn(email,pin){
+    return auth.createUserWithEmailAndPassword(email,pin).then(function(r){
+      return {user:r.user,fresh:true};
+    },function(err){
+      if(err&&err.code==='auth/email-already-in-use'){
+        return auth.signInWithEmailAndPassword(email,pin).then(function(r){
+          return {user:r.user,fresh:false};
+        },function(){
+          var e2=new Error('exists');e2.code='app/email-exists';throw e2;
+        });
+      }
+      throw err;
+    });
+  }
+  $('fSignup').addEventListener('submit',function(e){
+    e.preventDefault();clearMsgs();
+    var name=$('sName').value.trim().replace(/\s+/g,' '),
+        email=$('sEmail').value.trim(),
+        pin=$('sPin').value,pin2=$('sPin2').value,
+        code=$('sCode').value.trim();
+    if(!name){showMsg('eSignup','Digite seu nome.');return}
+    if(!email){showMsg('eSignup','Digite seu e-mail.');return}
+    if(!/^\d{6}$/.test(pin)){showMsg('eSignup','O PIN precisa ter exatamente 6 números.');return}
+    if(pin!==pin2){showMsg('eSignup','Os dois PINs são diferentes.');return}
+    if(!code){showMsg('eSignup','Digite o código da empresa.');return}
+    var btn=$('bSignup');busy(btn,true,'Criando…');
+    signingUp=true;
+    var info=null;
+    createOrSignIn(email,pin).then(function(r){
+      info=r;
+      var u=r.user,ref=db.collection('users').doc(u.uid);
+      return ref.get().then(function(s){
+        if(s.exists)return;
+        return ref.set({name:name,email:u.email,code:code,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+      });
+    }).then(function(){
+      signingUp=false;
+      lsSet(NAME_KEY,name);
+      $('sPin').value='';$('sPin2').value='';
+      startSession(auth.currentUser);
+    }).catch(function(err){
+      signingUp=false;
+      var denied=err&&err.code==='permission-denied';
+      var undo=Promise.resolve();
+      if(denied&&info){
+        undo=info.fresh?info.user.delete().catch(function(){return auth.signOut()}):auth.signOut();
+      }
+      undo.then(function(){
+        showAuth('signup');
+        showMsg('eSignup',denied?'Código da empresa incorreto.'
+          :(err&&err.code==='app/email-exists')?'Esse e-mail já tem acesso com outro PIN. Use Entrar ou Esqueci meu PIN.'
+          :authMsg(err));
+      });
+    }).then(function(){busy(btn,false)});
+  });
+
+  /* esqueci o PIN */
+  $('fForgot').addEventListener('submit',function(e){
+    e.preventDefault();clearMsgs();
+    var em=$('fEmail').value.trim();
+    if(!em){showMsg('eForgot','Digite seu e-mail.');return}
+    var btn=$('bForgot');busy(btn,true,'Enviando…');
+    auth.sendPasswordResetEmail(em).then(function(){
+      showMsg('oForgot','Se esse e-mail tiver acesso, enviamos um link para criar um novo PIN. Veja também a caixa de spam. Na página do link, use 6 números.');
+    }).catch(function(err){showMsg('eForgot',authMsg(err))}).then(function(){busy(btn,false)});
+  });
+
+  /* sessão */
+  auth.onAuthStateChanged(function(u){
+    if(u){if(!signingUp)startSession(u)}
+    else{endSession();if($('authView').hidden)showAuth('login')}
+  });
+
+  function endSession(){
+    if(unsub){unsub();unsub=null}
+    clearTimeout(loadTimer);
+    me=null;records={};loaded=false;formDirty=false;
+    closeMenu();
+  }
+
+  function startSession(u){
+    if(unsub){unsub();unsub=null}
+    clearTimeout(loadTimer);
+    me={uid:u.uid,email:u.email||'',name:lsGet(NAME_KEY)||u.email||''};
+    records={};loaded=false;
+    setView('boot');$('boot').textContent='Entrando…';
+    db.collection('users').doc(u.uid).get().then(function(s){
+      if(!s.exists){
+        return auth.signOut().then(function(){
+          showAuth('login');
+          showMsg('eLogin','Cadastro incompleto. Toque em Criar meu acesso e informe o código da empresa.');
+        });
+      }
+      var d=s.data()||{};
+      me.name=String(d.name||me.email);lsSet(NAME_KEY,me.name);
+      enterApp();
+    }).catch(function(){
+      enterApp();
+      setNet('Sem conexão. Conecte-se à internet para ver e salvar seus registros.');
+    });
+  }
+
+  function setNet(msg){
+    $('netNote').hidden=!msg;
+    if(msg)$('netText').textContent=msg;
+  }
+  $('netRetry').addEventListener('click',function(){if(auth.currentUser)startSession(auth.currentUser)});
+
+  function enterApp(){
+    setView('app');
+    $('userName').textContent=me.name;
+    $('mDate').value=keyOf(new Date());
+    loadForm($('mDate').value);
+    renderAll();tick();
+    loadTimer=setTimeout(function(){
+      if(!loaded)setNet('Não foi possível carregar seus registros. Confira a internet.');
+    },8000);
+    unsub=recCol().onSnapshot({includeMetadataChanges:true},function(snap){
+      if(snap.metadata.fromCache&&!loaded)return;
+      var first=!loaded,r={};
+      snap.forEach(function(d){r[d.id]=d.data()});
+      records=r;loaded=true;
+      clearTimeout(loadTimer);setNet('');
+      if(first||!formDirty)loadForm($('mDate').value);
+      renderAll();
+    },function(){
+      if(!loaded)setNet('Não foi possível carregar seus registros. Confira a internet.');
+    });
+  }
+
+  /* relógio */
+  var shownDay=keyOf(new Date());
+  function tick(){
+    if(!me)return;
+    var now=new Date();
+    $('clock').textContent=pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds());
+    $('dateLine').textContent=WD[now.getDay()]+', '+brDate(keyOf(now));
+    var k=keyOf(now);
+    if(k!==shownDay){shownDay=k;renderToday()}
+  }
+  setInterval(tick,1000);
+
+  /* hoje */
+  function renderToday(){
+    var rec=records[keyOf(new Date())]||{};
+    var next=STEPS.find(function(s){return !rec[s.k]});
+    var btn=$('nowBtn');
+    if(!loaded){btn.disabled=true;btn.textContent='Carregando…'}
+    else if(next){btn.disabled=saving;btn.textContent=next.btn}
+    else{btn.disabled=true;btn.textContent='Dia finalizado'}
+    var box=$('slots');box.replaceChildren();
+    STEPS.forEach(function(s){
+      var b=document.createElement('button');
+      b.type='button';
+      b.className='slot'+(rec[s.k]?'':' empty')+(loaded&&next&&next.k===s.k?' next':'');
+      var l=document.createElement('span');l.textContent=s.short;
+      var v=document.createElement('b');v.textContent=rec[s.k]||'--:--';
+      b.append(l,v);
+      b.setAttribute('aria-label','Editar '+s.label);
+      b.addEventListener('click',function(){
+        $('mDate').value=keyOf(new Date());loadForm($('mDate').value);
+        goForm('m_'+s.k);
+      });
+      box.appendChild(b);
+    });
+    $('todayTotal').textContent=totalText(rec);
+  }
+  function goForm(focusId){
+    $('manualCard').scrollIntoView({behavior:'smooth',block:'start'});
+    setTimeout(function(){var el=$(focusId);if(el)el.focus({preventScroll:true})},350);
+  }
+
+  /* botão automático */
+  $('nowBtn').addEventListener('click',function(){
+    if(saving||!needNet())return;
+    var now=new Date(),k=keyOf(now),r=records[k]||{};
+    var step=STEPS.find(function(s){return !r[s.k]});
+    if(!step)return;
+    var t=hm(now),patch={};patch[step.k]=t;
+    saving=true;$('nowBtn').disabled=true;
+    guard(recRef(k).set(patch,{merge:true})).then(function(){
+      toast(step.label+' registrada às '+t);
+    }).catch(saveErr).then(function(){saving=false;renderToday()});
+  });
+
+  /* registro manual */
+  function loadForm(k){
+    var r=records[k]||{};
+    STEPS.forEach(function(s){$('m_'+s.k).value=r[s.k]||''});
+    $('mDelete').hidden=!records[k];
+    formDirty=false;
+    resetDeleteBtn();
+  }
+  $('mDate').addEventListener('change',function(){if($('mDate').value)loadForm($('mDate').value)});
+  STEPS.forEach(function(s){$('m_'+s.k).addEventListener('input',function(){formDirty=true})});
+  $('mSave').addEventListener('click',function(){
+    var k=$('mDate').value;
+    if(!k){toast('Escolha a data');return}
+    if(!needNet())return;
+    var r={};
+    STEPS.forEach(function(s){var v=$('m_'+s.k).value;if(v)r[s.k]=v});
+    var p,msg;
+    if(!Object.keys(r).length){
+      if(!records[k]){toast('Nada preenchido');return}
+      p=recRef(k).delete();msg='Registro do dia removido';
+    }else{
+      p=recRef(k).set(r);msg='Registro de '+brDate(k)+' salvo';
+    }
+    guard(p).then(function(){toast(msg);loadForm(k)}).catch(saveErr);
+  });
+  var delTimer=null,delArmed=false;
+  function resetDeleteBtn(){delArmed=false;clearTimeout(delTimer);$('mDelete').textContent='Apagar dia'}
+  $('mDelete').addEventListener('click',function(){
+    var k=$('mDate').value;
+    if(!delArmed){
+      delArmed=true;$('mDelete').textContent='Toque de novo para apagar';
+      delTimer=setTimeout(resetDeleteBtn,4000);return;
+    }
+    if(!needNet())return;
+    guard(recRef(k).delete()).then(function(){toast('Registro de '+brDate(k)+' apagado');loadForm(k)}).catch(saveErr);
+  });
+
+  /* histórico */
+  function renderHistory(){
+    var box=$('history');box.replaceChildren();
+    if(!loaded){
+      var l=document.createElement('div');l.className='empty-note';l.textContent='Carregando seus registros…';
+      box.appendChild(l);return;
+    }
+    var keys=Object.keys(records).sort().reverse();
+    if(!keys.length){
+      var p=document.createElement('div');p.className='empty-note';
+      p.textContent='Nenhum registro ainda. Toque em Registrar agora ou use o registro manual.';
+      box.appendChild(p);return;
+    }
+    keys.forEach(function(k){
+      var r=records[k];
+      var b=document.createElement('button');b.type='button';b.className='item';
+      var d=document.createElement('span');d.className='d';
+      d.textContent=WD[parseKey(k).getDay()].slice(0,3)+', '+brDate(k);
+      var t=document.createElement('span');t.className='t';t.textContent=totalText(r);
+      var times=document.createElement('span');times.className='times';
+      times.textContent=STEPS.map(function(s){return r[s.k]||'--:--'}).join('  ');
+      b.append(d,t,times);
+      b.addEventListener('click',function(){$('mDate').value=k;loadForm(k);goForm('m_in')});
+      box.appendChild(b);
+    });
+  }
+  function renderAll(){renderToday();renderHistory();renderImport()}
+
+  /* registros antigos deste celular */
+  var importForce=false;
+  function cleanDays(rec){
+    var out={};
+    Object.keys(rec||{}).forEach(function(k){
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(k))return;
+      var r=rec[k],c={};
+      STEPS.forEach(function(s){var v=r&&r[s.k];if(typeof v==='string'&&/^\d{2}:\d{2}$/.test(v))c[s.k]=v});
+      if(Object.keys(c).length)out[k]=c;
+    });
+    return out;
+  }
+  function legacyList(){
+    return Object.keys(legacy.users||{}).map(function(k){
+      var u=legacy.users[k];return {key:k,name:u.name||k,days:cleanDays(u.records)};
+    }).filter(function(x){return Object.keys(x.days).length});
+  }
+  function renderImport(){
+    var list=legacyList();
+    $('miImport').hidden=!list.length;
+    var show=loaded&&list.length&&(importForce||!lsGet(DISMISS_KEY));
+    $('importNote').hidden=!show;
+    if(!show)return;
+    var box=$('importBtns');box.replaceChildren();
+    list.forEach(function(x){
+      var n=Object.keys(x.days).length;
+      var b=document.createElement('button');b.type='button';b.className='btn';
+      b.textContent='Enviar registros de '+x.name+' ('+n+(n===1?' dia)':' dias)');
+      b.addEventListener('click',function(){importLegacy(x.key)});
+      box.appendChild(b);
+    });
+  }
+  function importLegacy(key){
+    if(!needNet())return;
+    var x=legacyList().find(function(i){return i.key===key});
+    if(!x)return;
+    var days=Object.keys(x.days).filter(function(k){return !records[k]});
+    var skipped=Object.keys(x.days).length-days.length;
+    chunk(days,400).reduce(function(p,part){
+      return p.then(function(){
+        var b=db.batch();
+        part.forEach(function(k){b.set(recRef(k),x.days[k])});
+        return guard(b.commit());
+      });
+    },Promise.resolve()).then(function(){
+      delete legacy.users[key];saveLegacy();
+      toast(days.length+(days.length===1?' dia enviado':' dias enviados')+(skipped?' ('+skipped+' já existiam)':''));
+      renderImport();
+    }).catch(saveErr);
+  }
+  $('importLater').addEventListener('click',function(){lsSet(DISMISS_KEY,'1');importForce=false;renderImport()});
+  $('miImport').addEventListener('click',function(){closeMenu();importForce=true;renderImport()});
+
+  /* menu dos três pontinhos */
+  function closeMenu(){$('menu').hidden=true;$('menuBtn').setAttribute('aria-expanded','false');resetWipe()}
+  $('menuBtn').addEventListener('click',function(e){
+    e.stopPropagation();
+    var open=$('menu').hidden;
+    $('menu').hidden=!open;
+    $('menuBtn').setAttribute('aria-expanded',String(open));
+    if(!open)resetWipe();
+  });
+  document.addEventListener('click',function(e){
+    if(!$('menu').hidden&&!$('menu').contains(e.target))closeMenu();
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){closeMenu();$('exportModal').hidden=true}
+  });
+  $('miOut').addEventListener('click',function(){closeMenu();auth.signOut()});
+  $('miPin').addEventListener('click',function(){
+    closeMenu();
+    if(!me)return;
+    auth.sendPasswordResetEmail(me.email).then(function(){
+      toast('Enviamos um link para '+me.email+' para criar um novo PIN.');
+    }).catch(function(err){toast(authMsg(err))});
+  });
+  var wipeArmed=false,wipeTimer=null;
+  function resetWipe(){wipeArmed=false;clearTimeout(wipeTimer);$('miWipe').textContent='Apagar todos os meus registros'}
+  $('miWipe').addEventListener('click',function(e){
+    e.stopPropagation();
+    if(!wipeArmed){
+      wipeArmed=true;$('miWipe').textContent='Toque de novo para confirmar';
+      wipeTimer=setTimeout(resetWipe,4000);return;
+    }
+    if(!needNet())return;
+    var keys=Object.keys(records);
+    chunk(keys,400).reduce(function(p,part){
+      return p.then(function(){
+        var b=db.batch();part.forEach(function(k){b.delete(recRef(k))});
+        return guard(b.commit());
+      });
+    },Promise.resolve()).then(function(){
+      closeMenu();toast('Registros apagados');loadForm($('mDate').value||keyOf(new Date()));
+    }).catch(function(err){closeMenu();saveErr(err)});
+  });
+
+  /* exportar para Excel */
+  function exportKeys(){
+    var from=$('exFrom').value,to=$('exTo').value;
+    return Object.keys(records).filter(function(k){
+      return (!from||k>=from)&&(!to||k<=to);
+    }).sort();
+  }
+  function updateExInfo(){
+    var n=exportKeys().length;
+    $('exInfo').textContent=n?(n+(n===1?' dia com registro no período.':' dias com registro no período.')):'Nenhum dia com registro nesse período.';
+  }
+  $('miExport').addEventListener('click',function(){
+    closeMenu();
+    var now=new Date();
+    $('exFrom').value=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-01';
+    $('exTo').value=keyOf(now);
+    updateExInfo();
+    $('exportModal').hidden=false;
+  });
+  $('exFrom').addEventListener('change',updateExInfo);
+  $('exTo').addEventListener('change',updateExInfo);
+  $('exCancel').addEventListener('click',function(){$('exportModal').hidden=true});
+  $('exportModal').addEventListener('click',function(e){if(e.target===$('exportModal'))$('exportModal').hidden=true});
+  $('exGo').addEventListener('click',function(){
+    var keys=exportKeys();
+    if(!keys.length){toast('Nenhum registro nesse período');return}
+    if(!window.XLSX){toast('Não foi possível carregar o gerador de Excel');return}
+    var aoa=[['Data','Dia da semana','Chegada','Saída almoço','Retorno','Fim do dia','Total trabalhado']];
+    var sum=0;
+    keys.forEach(function(k){
+      var r=records[k],t=total(r);
+      var cell=(t!==null&&t>=0)?{t:'n',v:t/1440,z:'[h]:mm'}:'';
+      if(t!==null&&t>=0)sum+=t;
+      aoa.push([brDate(k),WD[parseKey(k).getDay()],r.in||'',r.lunch||'',r.back||'',r.out||'',cell]);
+    });
+    aoa.push([]);
+    aoa.push(['Total do período','','','','','',{t:'n',v:sum/1440,z:'[h]:mm'}]);
+    var ws=XLSX.utils.aoa_to_sheet(aoa);
+    ws['!cols']=[{wch:12},{wch:14},{wch:10},{wch:13},{wch:10},{wch:11},{wch:16}];
+    var wb=XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb,ws,'Ponto');
+    var out=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+    var safe=me.name.replace(/[^\p{L}\p{N} _.-]/gu,'').trim().replace(/\s+/g,'-')||'ponto';
+    var name='ponto-'+safe+'-'+keys[0]+'_a_'+keys[keys.length-1]+'.xlsx';
+    try{
+      var blob=new Blob([new Uint8Array(out)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+      var url=URL.createObjectURL(blob);
+      var a=document.createElement('a');a.href=url;a.download=name;
+      document.body.appendChild(a);a.click();
+      setTimeout(function(){URL.revokeObjectURL(url);a.remove()},1500);
+      $('exportModal').hidden=true;toast('Arquivo gerado');
+    }catch(err){toast('Não foi possível salvar o arquivo')}
+  });
+
+  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
 })();
 </script>
 </body>
